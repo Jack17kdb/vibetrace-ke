@@ -1,0 +1,14 @@
+{
+  "name": "vibetrace-ke",
+  "version": "1.0.0",
+  "description": "Real-time Nairobi nightlife map. Find the vibes — no sign-up needed.",
+  "main": "index.js",
+  "scripts": {
+    "build": "npm install --prefix frontend && npm install --prefix backend && npm run build --prefix frontend",
+    "start": "npm run start --prefix backend"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module"
+}
