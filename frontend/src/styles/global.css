@@ -1,0 +1,386 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+/* ── Google Fonts ── */
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap');
+
+/* ── Design Tokens ── */
+:root {
+  --midnight:     #0B0B0F;
+  --obsidian:     #111117;
+  --glass:        rgba(255,255,255,0.05);
+  --glass-border: rgba(255,255,255,0.10);
+  --pink:         #FF2A85;
+  --cyan:         #00F2FE;
+  --violet:       #8A2BE2;
+  --amber:        #FF9F0A;
+  --card:         #16161E;
+
+  /* Neon shadows */
+  --shadow-pink:   0 0 20px rgba(255,42,133,0.45);
+  --shadow-cyan:   0 0 20px rgba(0,242,254,0.40);
+  --shadow-violet: 0 0 20px rgba(138,43,226,0.50);
+}
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0; padding: 0;
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--midnight);
+  color: #fff;
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Scrollbars ── */
+* { scrollbar-width: thin; scrollbar-color: var(--cyan) var(--midnight); }
+*::-webkit-scrollbar { width: 4px; height: 4px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 4px; }
+
+/* ── Map layer - Leaflet dark override ── */
+.leaflet-container { background: var(--midnight) !important; }
+.leaflet-tile-pane { filter: brightness(0.68) saturate(0.55) contrast(1.05); }
+.leaflet-control-zoom { display: none; }
+.leaflet-control-attribution { display: none; }
+
+/* ── Glassmorphism ── */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+}
+
+/* ── Neon glows ── */
+.glow-pink   { text-shadow: 0 0 8px var(--pink),  0 0 20px var(--pink); }
+.glow-cyan   { text-shadow: 0 0 8px var(--cyan),  0 0 20px var(--cyan); }
+.glow-violet { text-shadow: 0 0 8px var(--violet),0 0 20px var(--violet); }
+
+.ring-pink   { box-shadow: 0 0 0 1px var(--pink),   var(--shadow-pink); }
+.ring-cyan   { box-shadow: 0 0 0 1px var(--cyan),   var(--shadow-cyan); }
+.ring-violet { box-shadow: 0 0 0 1px var(--violet), var(--shadow-violet); }
+
+/* ── Gradient text ── */
+.gradient-text {
+  background: linear-gradient(135deg, var(--pink) 0%, var(--cyan) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Syne display font ── */
+.font-display { font-family: 'Syne', sans-serif; }
+
+/* ── Bottom sheet ── */
+.sheet {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 60;
+  border-radius: 24px 24px 0 0;
+  background: var(--obsidian);
+  border-top: 1px solid var(--glass-border);
+  transform: translateY(100%);
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+}
+.sheet.open { transform: translateY(0); }
+
+/* Sheet drag handle */
+.sheet-handle {
+  width: 40px; height: 4px;
+  background: rgba(255,255,255,0.18);
+  border-radius: 9999px;
+  margin: 12px auto 8px;
+}
+
+/* ── Filter chips ── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  color: rgba(255,255,255,0.7);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip:active { transform: scale(0.95); }
+.chip.active-pink   { background: var(--pink);   border-color: var(--pink);   color: #fff; box-shadow: var(--shadow-pink); }
+.chip.active-cyan   { background: var(--cyan);   border-color: var(--cyan);   color: #000; box-shadow: var(--shadow-cyan); }
+.chip.active-violet { background: var(--violet); border-color: var(--violet); color: #fff; box-shadow: var(--shadow-violet); }
+
+/* ── Record FAB ── */
+.fab-record {
+  width: 68px; height: 68px;
+  border-radius: 50%;
+  background: conic-gradient(from 90deg, var(--pink), var(--violet), var(--pink));
+  box-shadow: 0 0 24px rgba(255,42,133,0.6), 0 0 60px rgba(255,42,133,0.2);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  cursor: pointer;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s ease;
+}
+.fab-record:active { transform: scale(0.92); }
+.fab-record::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(from 90deg, var(--pink), var(--violet), var(--pink));
+  opacity: 0.4;
+  filter: blur(8px);
+  z-index: -1;
+}
+
+/* Recording pulse */
+@keyframes rec-ring {
+  0%   { transform: scale(1);   opacity: 0.7; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.recording-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--pink);
+  animation: rec-ring 1.4s ease-out infinite;
+}
+
+/* ── Heatmap pulse ── */
+@keyframes heat-pulse {
+  0%, 100% { opacity: 0.55; r: var(--base-r); }
+  50%       { opacity: 0.90; r: calc(var(--base-r) * 1.15); }
+}
+
+/* ── Nav dock ── */
+.nav-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 10px 16px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.4);
+  transition: color 0.2s ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  background: none; border: none;
+  padding: 6px 12px;
+  border-radius: 12px;
+}
+.nav-btn.active { color: var(--cyan); }
+.nav-btn svg    { width: 22px; height: 22px; }
+
+/* ── Lore pin card ── */
+.lore-card {
+  background: var(--card);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 16px;
+  transition: border-color 0.2s ease;
+}
+.lore-card:active { border-color: var(--cyan); }
+
+/* ── Backdrop blur overlay ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(6px);
+  z-index: 55;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.overlay.visible { opacity: 1; pointer-events: auto; }
+
+/* ── Waveform ── */
+@keyframes wave {
+  0%, 100% { transform: scaleY(0.3); }
+  50%       { transform: scaleY(1);   }
+}
+.wave-bar {
+  width: 3px;
+  background: linear-gradient(to top, var(--pink), var(--cyan));
+  border-radius: 3px;
+  transform-origin: bottom;
+}
+
+/* ── Stat badge ── */
+.stat-badge {
+  background: rgba(0,0,0,0.55);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px);
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+
+/* ── Toast ── */
+@keyframes slide-up-in {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.toast {
+  animation: slide-up-in 0.3s ease forwards;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* ── Loading spinner ── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 32px; height: 32px;
+  border: 3px solid rgba(0,242,254,0.2);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ── Progress ring (recording timer) ── */
+.progress-ring-circle {
+  transition: stroke-dashoffset 1s linear;
+  transform-origin: center;
+  transform: rotate(-90deg);
+}
+
+/* ── Venue detail panel ── */
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,42,133,0.15);
+  border: 1px solid rgba(255,42,133,0.4);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--pink);
+}
+.live-dot {
+  width: 6px; height: 6px;
+  background: var(--pink);
+  border-radius: 50%;
+  animation: pulse-glow 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255,42,133,0.5); }
+  50%       { opacity: 0.7; box-shadow: 0 0 0 5px rgba(255,42,133,0); }
+}
+
+/* ── Scroll snap for genre filter ── */
+.filter-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.filter-scroll::-webkit-scrollbar { display: none; }
+.filter-scroll > * { scroll-snap-align: start; flex-shrink: 0; }
+
+/* ── Leaflet dark tooltip override ── */
+.leaflet-tooltip-dark {
+  background: rgba(11,11,15,0.92) !important;
+  border: 1px solid rgba(255,255,255,0.12) !important;
+  border-radius: 10px !important;
+  padding: 5px 10px !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4) !important;
+  color: #fff !important;
+}
+.leaflet-tooltip-dark::before {
+  border-top-color: rgba(255,255,255,0.12) !important;
+}
+
+/* ── Admin input focus ring ── */
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: rgba(0,242,254,0.45) !important;
+  box-shadow: 0 0 0 2px rgba(0,242,254,0.12) !important;
+}
+
+/* ── Clubs tab nav active color ── */
+.nav-btn.clubs-active { color: var(--violet); }
+
+/* ── Two-row filter ribbon backdrop ── */
+.filter-ribbon-backdrop {
+  background: linear-gradient(
+    to bottom,
+    rgba(11,11,15,0.96) 0%,
+    rgba(11,11,15,0.85) 80%,
+    rgba(11,11,15,0.0)  100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* ── Map tile brightness — lifted slightly so streets are legible
+      but not so bright it competes with the neon glows ── */
+.leaflet-tile-pane {
+  filter: brightness(0.68) saturate(0.55) contrast(1.05) !important;
+}
+
+/* ── VibeSwiper full-screen media ── */
+.swiper-video {
+  width: 100%;
+  max-height: 44vh;
+  object-fit: cover;
+  border-radius: 20px;
+  background: #000;
+}
+
+/* ── Swipe up hint pulse ── */
+@keyframes hint-bounce {
+  0%, 100% { transform: translateY(0);  opacity: 0.45; }
+  50%       { transform: translateY(-6px); opacity: 0.9; }
+}
+.swipe-hint { animation: hint-bounce 1.8s ease-in-out infinite; }
+
+/* ── Area chip active state ── */
+.chip.active-area {
+  background: rgba(0,242,254,0.15);
+  border-color: var(--cyan);
+  color: var(--cyan);
+  box-shadow: var(--shadow-cyan);
+}
+
+/* ── Progress gradient bar ── */
+.progress-gradient {
+  background: linear-gradient(90deg, var(--pink), var(--violet), var(--cyan));
+}
+
+/* ── User location ping animation ── */
+@keyframes user-ping {
+  0%   { transform: scale(1);   opacity: 0.7; }
+  70%  { transform: scale(2.1); opacity: 0.15; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* ── Leaflet tile layer brightness — roads visible, glows dominant ── */
+.leaflet-tile-pane {
+  filter: brightness(0.68) saturate(0.55) contrast(1.05) !important;
+}

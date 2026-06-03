@@ -1,0 +1,47 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+
+# Build files
+dist/
+build/
+*.log
+*.log.*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Backend specific
+uploads/
+temp/
+
+# Frontend specific
+.cache/
+.eslintcache
+
+# OS files
+Thumbs.db
+.project
+.classpath
+
+# Testing
+coverage/
+.nyc_output/
+
+# Misc
+.prettierrc.local
+*.bak
+seed.*
